@@ -130,7 +130,12 @@ services:
 
   web:
     image: subtick-web
-    build: { context: ../.., dockerfile: infra/deploy/web.Dockerfile }
+    build:
+      context: ../..
+      dockerfile: infra/deploy/web.Dockerfile
+      args:
+        VITE_OPENPANEL_CLIENT_ID: ${VITE_OPENPANEL_CLIENT_ID:-}
+        VITE_OPENPANEL_API_URL: ${VITE_OPENPANEL_API_URL:-}
     networks: [default, dokploy-network]
     labels:
       - traefik.enable=true

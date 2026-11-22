@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { MotionConfig } from 'motion/react'
 import { ErrorPage } from './components/error-page'
 import { Toaster } from './components/ui/toaster'
+import { initAnalytics } from './lib/analytics'
 import { ApiError } from './lib/api'
 import { notifyError } from './lib/notify'
 import { isSessionError, meQuery } from './lib/queries'
@@ -95,6 +96,8 @@ declare module '@tanstack/react-router' {
     router: typeof router
   }
 }
+
+initAnalytics()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

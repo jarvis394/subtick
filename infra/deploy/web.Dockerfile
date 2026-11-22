@@ -4,6 +4,8 @@
 FROM oven/bun:1.4.4 AS build
 WORKDIR /app
 COPY . .
+ARG VITE_OPENPANEL_CLIENT_ID
+ARG VITE_OPENPANEL_API_URL
 RUN bun install --frozen-lockfile --filter '@subtick/web' && bun run --cwd apps/web build
 
 FROM nginx:1.29-alpine
