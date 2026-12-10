@@ -63,8 +63,9 @@ services:
     labels:
       - traefik.enable=true
       - traefik.http.routers.subtick-s3.rule=Host(`${S3_HOST:?}`)
-      - traefik.http.routers.subtick-s3.entrypoints=websecure
-      - traefik.http.routers.subtick-s3.tls.certresolver=letsencrypt
+      # Served DNS-only: Cloudflare throttles proxied video. The homelab Traefik terminates TLS for this
+      # host in a TCP router (past websecure's Cloudflare allowlist) and hands it to direct-loopback.
+      - traefik.http.routers.subtick-s3.entrypoints=direct-loopback
       - traefik.http.services.subtick-s3.loadbalancer.server.port=8333
     restart: unless-stopped
 
