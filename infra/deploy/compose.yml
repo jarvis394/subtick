@@ -105,7 +105,11 @@ services:
       API_PORT: 3000
     # Loopback only, for the recorder; browsers come through Traefik.
     ports: ['127.0.0.1:${API_PORT:-53000}:3000']
-    networks: [default, dokploy-network]
+    networks:
+      # web's nginx asks it for link preview tags; a plain `api` could also match another stack's
+      # service on dokploy-network.
+      default: { aliases: [subtick-api] }
+      dokploy-network: {}
     labels:
       - traefik.enable=true
       - traefik.http.routers.subtick-api.rule=Host(`${PUBLIC_HOST:?}`) && PathPrefix(`/api`)
