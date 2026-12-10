@@ -1,12 +1,13 @@
 import { Drawer } from '@base-ui/react/drawer'
 import { Menu as MenuIcon } from 'lucide-react'
-import { Link, useRouterState } from '@tanstack/react-router'
+import { Link, useLocation, useRouterState } from '@tanstack/react-router'
 import { type ReactNode, Suspense, lazy, useRef, useState } from 'react'
 import { SidebarContent } from '@/components/sidebar'
-import { IconButton } from '@/components/ui/button'
+import { Button, IconButton } from '@/components/ui/button'
 import { Wordmark } from '@/components/wordmark'
 import { useLocalStorage } from '@/hooks/use-local-storage'
 import { useMatchEvents } from '@/hooks/use-match-events'
+import { useSignedIn } from '@/hooks/use-viewer'
 import { cn } from '@/lib/utils'
 
 /** Dev builds only; the import is dropped from production bundles. */
@@ -30,7 +31,9 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
     setCloseOnArrival(false)
     setDrawerOpen(false)
   }
-  useMatchEvents()
+  const signedIn = useSignedIn()
+  const here = useLocation({ select: (location) => location.href })
+  useMatchEvents(signedIn)
   // Insets grow by the safe area: a landscape phone at md+ has a notch on one side.
   const frameRect =
     'pointer-events-none fixed top-[calc(--spacing(2)+var(--safe-top))] right-[calc(--spacing(2)+var(--safe-right))] bottom-[calc(--spacing(2)+var(--safe-bottom))] left-(--sidebar-width) hidden rounded-2xl transition-[left] duration-200 ease-out-quart md:block motion-reduce:transition-none'
@@ -166,6 +169,15 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
               >
                 <Wordmark />
               </Link>
+              {!signedIn && (
+                <Button
+                  size="sm"
+                  className="ml-auto"
+                  render={<Link to="/login" search={{ redirect: here }} />}
+                >
+                  Log in
+                </Button>
+              )}
             </header>
             <main
               id="content"

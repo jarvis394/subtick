@@ -326,7 +326,8 @@ Soft and tactile. Every button is one variant × one tone × one size (see `docs
 
 ### Navigation
 
-- **Sidebar:** collapsible rows with a fading label, map icons, recent matches with muted tabular meta, and a queue button. On mobile it becomes a drawer with the iOS-style settle ease.
+- **Sidebar:** collapsible rows with a fading label, map icons, recent matches with muted tabular meta, and a queue button. On mobile it becomes a drawer with the iOS-style settle ease. For a visitor, Sessions and Matches stay in the nav but lead to sign-up, which then continues to them. The footer, below its usual divider, holds a plain banner in place of the account menu (body heading, small muted copy, Sign up primary and Log in ghost); the collapsed rail shows a Log in row instead, and the mobile header gets a Log in button.
+- **Back links:** a muted arrow link above a page's title. It leads to the list the page was opened from (a profile's Matches tab, a session, the highlights) and names it, or to the page's usual parent when opened from a shared link.
 - **Mobile header:** sticky, 56px, surface at 85% with a medium backdrop blur and a bottom hairline. The chrome holds still during page transitions.
 - **Menus and popovers** (`components/ui/menu.tsx`, `popover.tsx`, `sheet.tsx`): on desktop, a floating panel next to its trigger. Below 64rem, or on any touch-first device, the same content rises as a bottom sheet: surface, 24px top corners, no grab handle, a 40% black backdrop (also over the nav drawer), 8px padding, and 44px rows with 12px corners and 20px icons, so row text sits 20px in; panels like Filters pad 20px to match. It uses the drawer settle ease and closes on a downward swipe. The highlight filters (players, filters) follow the same rule.
 

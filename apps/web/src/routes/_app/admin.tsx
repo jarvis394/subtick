@@ -4,12 +4,12 @@ import { RecorderHealthBanner } from '@/components/recorder-health-banner'
 import { Badge } from '@/components/ui/surface'
 import { Tab, Tabs, TabsList } from '@/components/ui/tabs'
 import { pendingCountQuery, recordersQuery } from '@/lib/admin'
-import { meQuery } from '@/lib/queries'
+import { requireMe } from '@/lib/auth-route'
 
 /** Instance administration; only for users with the admin role (the api enforces it too). */
 export const Route = createFileRoute('/_app/admin')({
   beforeLoad: async ({ context }) => {
-    const me = await context.queryClient.ensureQueryData(meQuery)
+    const me = await requireMe(context.queryClient)
     if (!me.user.isAdmin) throw redirect({ to: '/' })
   },
   component: AdminLayout,

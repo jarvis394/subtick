@@ -12,6 +12,7 @@ import { Spinner } from '@/components/ui/surface'
 import { useCancelMoment } from '@/hooks/use-match-actions'
 import { useClipProgress } from '@/hooks/use-match-events'
 import { useRecordMoment } from '@/hooks/use-record-moment'
+import { useSignedIn } from '@/hooks/use-viewer'
 import { clipLength } from '@/lib/format'
 import { tagSummary } from '@/lib/highlights'
 import type { MatchDetail } from '@/lib/queries'
@@ -55,6 +56,7 @@ export const MomentDialogFooter = ({ moment, matchId }: { moment: Moment; matchI
   const record = useRecordMoment(matchId)
   const cancel = useCancelMoment(matchId)
   const failed = moment.status === 'failed'
+  const canRetry = useSignedIn()
 
   return (
     <>
@@ -65,14 +67,16 @@ export const MomentDialogFooter = ({ moment, matchId }: { moment: Moment; matchI
         </span>
       </span>
       {failed ? (
-        <Button
-          size="sm"
-          tone="brand"
-          onClick={() => record.mutate(moment.id)}
-          loading={record.isPending}
-        >
-          <RotateCw /> Retry
-        </Button>
+        canRetry && (
+          <Button
+            size="sm"
+            tone="brand"
+            onClick={() => record.mutate(moment.id)}
+            loading={record.isPending}
+          >
+            <RotateCw /> Retry
+          </Button>
+        )
       ) : moment.canCancel ? (
         <Dialog.Close
           render={
@@ -115,6 +119,7 @@ export const MomentRow = ({
     .filter(Boolean)
     .join(' · ')
   const failed = moment.status === 'failed'
+  const canRetry = useSignedIn()
   // What the recorder says about this clip, while it is the one it is on.
   const current = useClipProgress(match.match.id)
   const phase = current?.id === moment.id ? current : undefined
@@ -140,14 +145,18 @@ export const MomentRow = ({
         }
       />
       {failed ? (
-        <Button
-          size="sm"
-          tone="brand"
-          onClick={() => record.mutate(moment.id)}
-          loading={record.isPending}
-        >
-          Retry
-        </Button>
+        canRetry ? (
+          <Button
+            size="sm"
+            tone="brand"
+            onClick={() => record.mutate(moment.id)}
+            loading={record.isPending}
+          >
+            Retry
+          </Button>
+        ) : (
+          <span className="text-small text-danger">Failed</span>
+        )
       ) : (
         <span className="flex items-center gap-1">
           <span className="flex items-center gap-1.5 text-small text-muted">

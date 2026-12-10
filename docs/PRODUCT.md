@@ -11,7 +11,9 @@ web
 - **Players:** a small circle of friends who play CS2 together. Each links their Steam account once and gives access to their match history. After that they come back to see what subtick found and clipped from the matches they played.
 - **Host / admin:** the one person who self-hosts the instance, usually on a homelab, for themselves and those friends. They approve sign-ups and manage users (roles, their matches and clips), storage, and the recorder machines from **Manage instance** (Users, Storage, Recorders).
 
-The instance is private to the group, with no public audience.
+- **Visitors:** anyone a player sends a link to. Without an account they can browse the highlights feed, player profiles (stats, matches, highlights), match pages and clips. Sessions, their own matches, the queue and every action (recording, retrying, cancelling) take an approved account; the sidebar invites them to sign up or log in.
+
+The group is the audience; visitors only look.
 
 ## Product Purpose
 

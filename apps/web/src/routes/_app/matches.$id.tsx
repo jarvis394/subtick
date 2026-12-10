@@ -1,7 +1,8 @@
-import { type QueryClient, useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { type QueryClient, useQuery } from '@tanstack/react-query'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { ArrowLeft, CircleStop, Plus, RotateCw } from 'lucide-react'
+import { CircleStop, Plus, RotateCw } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { BackLink } from '@/components/back-link'
 import { ClipViewerDialog } from '@/components/clip-viewer'
 import { FadeSwap } from '@/components/fade-swap'
 import { HighlightCard, HighlightCardSkeleton } from '@/components/highlight-card'
@@ -19,10 +20,11 @@ import { AutoHeight, FadeItem, FadeList, Presence } from '@/components/ui/presen
 import { Skeleton } from '@/components/ui/surface'
 import { useCancelMatch, useRetryMatch } from '@/hooks/use-match-actions'
 import { useMatchProgress } from '@/hooks/use-match-events'
+import { useViewer } from '@/hooks/use-viewer'
 import { formatDate } from '@/lib/format'
 import { type PlayerSearch, clipMask, clipViewerSearch } from '@/lib/highlights'
 import { matchPlayerScope } from '@/lib/match-players'
-import { type MatchDetail, type MatchListItem, matchQuery, meQuery } from '@/lib/queries'
+import { type MatchDetail, type MatchListItem, matchQuery } from '@/lib/queries'
 import { markSeen } from '@/lib/new-matches'
 import { cn } from '@/lib/utils'
 
@@ -168,23 +170,23 @@ const BodySkeleton = () => (
 )
 
 function MatchHeader({ id, head }: { id: string; head: MatchHead | null }) {
-  const { data: me } = useSuspenseQuery(meQuery)
+  const me = useViewer()
   const retry = useRetryMatch({ inlineError: true })
   const cancel = useCancelMatch({ inlineError: true })
   const progress = useMatchProgress(id, head?.status ?? 'ready')
-  const canManage = Boolean(head && (head.mine || me.user.isAdmin))
+  const canManage = Boolean(me && head && (head.mine || me.user.isAdmin))
   const canRetry = canManage && head && (head.status === 'failed' || head.status === 'expired')
   const canCancel = canManage && head && isProcessing(head.status)
   const error = retry.error ?? cancel.error
 
   return (
     <div>
-      <Link
-        to="/matches"
-        className="mb-4 inline-flex items-center gap-1 text-body text-muted hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" /> Matches
-      </Link>
+      <BackLink
+        fallback={
+          me ? { pathname: '/matches', label: 'Matches' } : { pathname: '/', label: 'Highlights' }
+        }
+        className="mb-4"
+      />
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-4">
         <FadeSwap swapKey={head ? 'ready' : 'pending'}>
           {head ? (
@@ -287,6 +289,7 @@ function MatchHeader({ id, head }: { id: string; head: MatchHead | null }) {
 }
 
 function MatchBody({ data }: { data: MatchDetail }) {
+  const signedIn = useViewer() !== null
   const myPlayer = data.players.find((p) => p.steamId === data.viewerSteamId)
   const [shown, setShown] = useState<PlayerSearch>({ me: myPlayer ? true : undefined })
   const scope = matchPlayerScope(
@@ -303,6 +306,7 @@ function MatchBody({ data }: { data: MatchDetail }) {
     .filter((h) => !h.clip && (h.status === 'queued' || h.status === 'failed'))
     .toSorted((a, b) => a.startTick - b.startTick)
   const canCreate = data.highlights.some((h) => h.status === 'candidate')
+  const offerCreate = signedIn && canCreate
   const players = new Map(
     data.players.map((p) => [p.steamId, { name: p.name, avatarUrl: p.avatarUrl }]),
   )
@@ -317,7 +321,7 @@ function MatchBody({ data }: { data: MatchDetail }) {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <h2 className="font-display text-heading tracking-tight">Highlights</h2>
           <div className="flex items-center gap-3">
-            {canCreate && (
+            {offerCreate && (
               <Button
                 variant="primary"
                 size="sm"

@@ -1,9 +1,9 @@
 import { Dialog } from '@base-ui/react/dialog'
 import { ScrollArea } from '@base-ui/react/scroll-area'
 import { useQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
-import { ArrowLeft, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { BackLink } from '@/components/back-link'
 import { ErrorPage } from '@/components/error-page'
 import { IconButton } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/surface'
@@ -203,12 +203,7 @@ export const ClipViewer = ({
         a grid item of its own and can stay stuck at the top while the reel scrolls under it. */}
         <div className={cn('min-w-0 @max-3xl:contents', modal && '@3xl:pb-6')}>
           {!modal && !missing && (
-            <Link
-              to="/"
-              className="mb-4 inline-flex items-center gap-1.5 rounded-md text-body text-muted outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <ArrowLeft className="size-4" /> Highlights
-            </Link>
+            <BackLink fallback={{ pathname: '/', label: 'Highlights' }} className="mb-4" />
           )}
 
           {missing ? (

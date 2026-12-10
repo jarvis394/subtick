@@ -22,7 +22,7 @@ import { cn } from '@/lib/utils'
  * the kit's large size, compacted to 38px on desktop. In the rail a row is a square whose
  * padding centers its icon on x = 28px, so the icon never moves as the width animates.
  */
-const rowClass = (collapsed: boolean) =>
+export const rowClass = (collapsed: boolean) =>
   cn(
     // Rows sit flush in a grid; the 1px margins keep a clickable gap between their fills.
     'my-px justify-start overflow-hidden font-normal',
@@ -46,6 +46,7 @@ export const NavItem = ({
   icon,
   label,
   collapsed,
+  signUp = false,
   onNavigate,
   viewTransition,
 }: {
@@ -53,6 +54,8 @@ export const NavItem = ({
   icon: ReactNode
   label: string
   collapsed: boolean
+  /** A visitor sees the section, but it leads to sign-up and then on to it. */
+  signUp?: boolean
   onNavigate?: () => void
   viewTransition?: boolean
 }) => {
@@ -64,7 +67,7 @@ export const NavItem = ({
       size="lg"
       render={
         <Link
-          to={to}
+          {...(signUp ? { to: '/signup', search: { redirect: to } } : { to })}
           // Filters live in the query string; the section is active whatever they are.
           activeOptions={{ exact: true, includeSearch: false }}
           onClick={onNavigate}

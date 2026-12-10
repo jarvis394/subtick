@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link, createFileRoute } from '@tanstack/react-router'
-import { ArrowLeft } from 'lucide-react'
+import { createFileRoute } from '@tanstack/react-router'
+import { BackLink } from '@/components/back-link'
 import { HighlightsFeed } from '@/components/highlights-feed'
 import { playerSlug } from '@/components/player-link'
 import { Avatar } from '@/components/ui/avatar'
@@ -21,13 +21,13 @@ function PlayerHighlightsPage() {
 
   return (
     <div>
-      <Link
-        to="/players/$player"
-        params={{ player: player.data ? playerSlug(player.data) : params.player }}
-        className="mb-4 inline-flex items-center gap-1 text-body text-muted hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" /> Profile
-      </Link>
+      <BackLink
+        fallback={{
+          pathname: `/players/${player.data ? playerSlug(player.data) : params.player}`,
+          label: player.data?.name ?? 'Profile',
+        }}
+        className="mb-4"
+      />
       <div className="mb-6 flex items-center gap-3">
         {player.data ? (
           <Avatar src={player.data.avatarUrl} name={player.data.name} className="size-9" />

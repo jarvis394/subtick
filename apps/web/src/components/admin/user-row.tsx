@@ -1,4 +1,3 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
 import { Ellipsis, Film, ShieldCheck, ShieldOff, Swords, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Avatar } from '@/components/ui/avatar'
@@ -8,7 +7,7 @@ import { Menu, MenuItem, MenuLabel, MenuSeparator } from '@/components/ui/menu'
 import { Badge } from '@/components/ui/surface'
 import type { AdminUser } from '@/lib/admin'
 import { plural, timeAgo } from '@/lib/format'
-import { meQuery } from '@/lib/queries'
+import { useMe } from '@/hooks/use-viewer'
 import {
   type ConfirmedAction,
   confirmation,
@@ -18,7 +17,7 @@ import {
 
 /** One account: who it is, what it holds, and what an admin can do to it. */
 export const UserRow = ({ user }: { user: AdminUser }) => {
-  const { data: me } = useSuspenseQuery(meQuery)
+  const me = useMe()
   const [asking, setAsking] = useState(false)
   // Kept while the dialog closes, so its copy doesn't vanish mid-animation.
   const [shown, setShown] = useState<ConfirmedAction>('delete')

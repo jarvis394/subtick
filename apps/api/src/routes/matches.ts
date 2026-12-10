@@ -132,7 +132,7 @@ export const matchRoutes = (ctx: Context) => {
         const [row] = await db.select().from(match).where(eq(match.id, params.id))
         if (!row) return status(404, { error: 'not_found' as const })
 
-        const ids = await connectedUserIds(auth, request.headers, user.id)
+        const ids = user ? await connectedUserIds(auth, request.headers, user.id) : []
         const [players, rounds, kills, highlights, viewers] = await Promise.all([
           db.select().from(matchPlayer).where(eq(matchPlayer.matchId, row.id)),
           db.select().from(round).where(eq(round.matchId, row.id)).orderBy(round.number),
@@ -149,7 +149,7 @@ export const matchRoutes = (ctx: Context) => {
             .where(and(eq(userMatch.matchId, row.id), inArray(userMatch.userId, ids))),
         ])
         // The active account's player decides the perspective; another account here stands in.
-        const viewer = viewers.find((v) => v.userId === user.id) ?? viewers[0]
+        const viewer = viewers.find((v) => v.userId === user?.id) ?? viewers[0]
 
         const requesterIds = [
           ...new Set(
@@ -176,7 +176,7 @@ export const matchRoutes = (ctx: Context) => {
           players.map((p) => p.steamId),
           row,
         )
-        const admin = user.role === 'admin'
+        const admin = user?.role === 'admin'
         const owns = Boolean(viewer)
         const { shareCode: _, demoKey: __, error: ___, parties: ____, ...publicMatch } = row
 
@@ -211,16 +211,16 @@ export const matchRoutes = (ctx: Context) => {
                 ? {
                     name: requester.name,
                     image: requester.image ?? null,
-                    isViewer: requester.id === user.id,
+                    isViewer: requester.id === user?.id,
                   }
                 : null,
               /** The viewer may take it off the queue (mirrors the cancel endpoint's rule). */
-              canCancel: admin || requestedBy === user.id || (requestedBy === null && owns),
+              canCancel: admin || requestedBy === user?.id || (requestedBy === null && owns),
             }
           }),
         }
       },
-      { auth: true, params: z.object({ id: z.string().regex(/^\d+$/) }) },
+      { viewer: true, params: z.object({ id: z.string().regex(/^\d+$/) }) },
     )
     .post(
       '/import',

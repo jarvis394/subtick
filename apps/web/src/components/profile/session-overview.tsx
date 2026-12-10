@@ -5,6 +5,7 @@ import { type ReactNode, useState } from 'react'
 import { FadeSwap } from '@/components/fade-swap'
 import { Button } from '@/components/ui/button'
 import { Segmented } from '@/components/ui/segmented'
+import { useSignedIn } from '@/hooks/use-viewer'
 import { sessionAnchor } from '@/lib/sessions'
 import { cn } from '@/lib/utils'
 import { type Played, ratingTone } from './facts'
@@ -78,6 +79,8 @@ export const SplitSessions = ({
   const lastSessionTitle = opened ? sessionDay(opened) : 'Last session'
   const title = focused ? lastSessionTitle : 'Matches'
   const count = focused ? focused.length : total
+  // Sessions take an account; a visitor's heading leads to the Matches tab either way.
+  const sessionsOpen = useSignedIn()
 
   const heading = (
     <>
@@ -96,7 +99,7 @@ export const SplitSessions = ({
         <div>
           <FadeSwap swapKey={`${title} ${count}`} appear={false}>
             <h2 className="text-title font-medium">
-              {focused ? (
+              {focused && sessionsOpen ? (
                 <Button
                   variant="plain"
                   className={TITLE_BUTTON}

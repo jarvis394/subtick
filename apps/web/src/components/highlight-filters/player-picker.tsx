@@ -87,12 +87,15 @@ export const PlayerPicker = ({
   // With several accounts "Me" is all of them, shown as an icon rather than one face.
   const meRow =
     multi || !firstMine ? undefined : { ...firstMine, clips: clipsOf(players, mySteamIds) }
-  // All players heads the list on its own, without a section label.
+  // All players heads the list on its own, without a section label. A visitor (or an account
+  // without Steam) has no plays of their own, so no You.
   const groups = [
     { label: '', items: [ALL] },
     {
       label: 'You',
-      items: [...accountRows.map((a) => a.steamId), ME, ...(playedWith ? [PLAYED_WITH] : [])],
+      items: mySteamIds.length
+        ? [...accountRows.map((a) => a.steamId), ME, ...(playedWith ? [PLAYED_WITH] : [])]
+        : [],
     },
     {
       label: 'Players',

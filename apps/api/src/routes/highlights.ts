@@ -12,7 +12,7 @@ import { authGuard, connectedUserIds } from './guard'
 const PAGE_SIZE = 24
 const { highlight, clip, match, matchPlayer } = schema
 
-/** Every user's recorded clips are shared with everyone signed in. */
+/** Every user's recorded clips are public; queueing and cancelling takes an account. */
 export const highlightRoutes = (ctx: Context) => {
   const { db, auth, queues } = ctx
 
@@ -53,7 +53,7 @@ export const highlightRoutes = (ctx: Context) => {
     .get(
       '/',
       async ({ user, query, request }) => {
-        const userIds = await connectedUserIds(auth, request.headers, user.id)
+        const userIds = user ? await connectedUserIds(auth, request.headers, user.id) : []
         const rows = await selectClips()
           .where(
             and(eq(highlight.status, 'recorded'), notOneKill, clipFilterWhere(db, userIds, query)),
@@ -69,14 +69,14 @@ export const highlightRoutes = (ctx: Context) => {
         }
       },
       {
-        auth: true,
+        viewer: true,
         query: clipFilterQuery.extend({
           offset: z.coerce.number().int().min(0).default(0),
         }),
       },
     )
     .get('/facets', ({ query }) => clipFacets(ctx, query.steamId), {
-      auth: true,
+      viewer: true,
       query: z.object({ steamId: z.string().optional() }),
     })
     .get(
@@ -90,7 +90,7 @@ export const highlightRoutes = (ctx: Context) => {
 
         return item!
       },
-      { auth: true, params: z.object({ id: z.uuid() }) },
+      { viewer: true, params: z.object({ id: z.uuid() }) },
     )
     .post(
       '/:id/record',

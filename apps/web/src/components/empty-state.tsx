@@ -1,8 +1,7 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
-import { meQuery } from '@/lib/queries'
+import { useViewer } from '@/hooks/use-viewer'
 import { isSetUp } from '@/lib/setup'
 
 /**
@@ -21,8 +20,9 @@ export const EmptyState = ({
   /** One way forward, such as clearing the filters that emptied the page. */
   action?: ReactNode
 }) => {
-  const { data: me } = useSuspenseQuery(meQuery)
-  const setUp = isSetUp(me)
+  const me = useViewer()
+  // A visitor has nothing to set up; the page's own description fits them.
+  const setUp = !me || isSetUp(me)
 
   return (
     <div className="grid justify-items-center rounded-2xl border border-dashed px-6 py-16 text-center">

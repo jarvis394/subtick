@@ -1,8 +1,8 @@
-import { useInfiniteQuery, useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { Link, createFileRoute, useLocation, useNavigate } from '@tanstack/react-router'
-import { ArrowLeft } from 'lucide-react'
 import { useDeferredValue, useState } from 'react'
 import { z } from 'zod'
+import { BackLink } from '@/components/back-link'
 import { ClipViewerDialog, type ReelSource } from '@/components/clip-viewer'
 import { EmptyState } from '@/components/empty-state'
 import { LoadFailed } from '@/components/load-failed'
@@ -12,7 +12,9 @@ import { SessionsIcon } from '@/components/sessions/sessions-icon'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/surface'
 import { clipMask, clipViewerSearch } from '@/lib/highlights'
-import { meQuery, playerQuery, sessionsQuery } from '@/lib/queries'
+import { useMe } from '@/hooks/use-viewer'
+import { requireMe } from '@/lib/auth-route'
+import { playerQuery, sessionsQuery } from '@/lib/queries'
 import { sessionAnchor } from '@/lib/sessions'
 
 const sessionsSearch = clipViewerSearch.extend({
@@ -28,7 +30,7 @@ export const Route = createFileRoute('/_app/sessions')({
   loaderDeps: ({ search: { player, until } }) => ({ player, until }),
   // Awaited so a link's fragment finds its session once the page lands.
   loader: async ({ context: { queryClient }, deps: { player, until } }) => {
-    const me = await queryClient.ensureQueryData(meQuery)
+    const me = await requireMe(queryClient)
     const slug = player ?? me.steamLinks[0]?.steamId
 
     if (slug) await queryClient.prefetchInfiniteQuery(sessionsQuery(slug, until))
@@ -54,7 +56,7 @@ const SessionsSkeleton = () => (
 function SessionsPage() {
   const { player, until, clip } = Route.useSearch()
   const navigate = useNavigate()
-  const { data: me } = useSuspenseQuery(meQuery)
+  const me = useMe()
   const own = me.steamLinks.find((l) => l.steamId === player || l.vanity === player)
   const slug = player ?? me.steamLinks[0]?.steamId
   const other = player && !own ? player : undefined
@@ -74,13 +76,13 @@ function SessionsPage() {
   return (
     <div>
       {other && (
-        <Link
-          to="/players/$player"
-          params={{ player: profile.data ? playerSlug(profile.data) : other }}
-          className="mb-4 inline-flex items-center gap-1 text-body text-muted hover:text-foreground"
-        >
-          <ArrowLeft className="size-4" /> Profile
-        </Link>
+        <BackLink
+          fallback={{
+            pathname: `/players/${profile.data ? playerSlug(profile.data) : other}`,
+            label: profile.data?.name ?? 'Profile',
+          }}
+          className="mb-4"
+        />
       )}
       <h1 className="mb-6 truncate font-display text-display tracking-tight">
         {other && profile.data ? `${profile.data.name}’s sessions` : 'Sessions'}

@@ -31,12 +31,13 @@ const withProgress = (
   return entry === undefined ? rest : { ...rest, [matchId]: entry }
 }
 
-/** Live pipeline progress: refetch whatever shows a match when its status changes. */
-export const useMatchEvents = () => {
+/** Live pipeline progress: refetch whatever shows a match when its status changes. Needs an account. */
+export const useMatchEvents = (enabled: boolean) => {
   const queryClient = useQueryClient()
 
   // oxlint-disable-next-line subtick/no-unreasoned-state-sync -- holds the /api/events EventSource connection while mounted
   useEffect(() => {
+    if (!enabled) return
     const source = new EventSource('/api/events', { withCredentials: true })
     source.addEventListener('match', (message) => {
       const { matchId, status, progress, clip } = JSON.parse(
@@ -56,7 +57,7 @@ export const useMatchEvents = () => {
     })
 
     return () => source.close()
-  }, [queryClient])
+  }, [queryClient, enabled])
 }
 
 /** Every match's latest streamed progress. */

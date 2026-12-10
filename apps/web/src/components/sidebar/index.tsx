@@ -1,14 +1,16 @@
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Clapperboard, PanelLeft, Swords } from 'lucide-react'
 import { BrandMark } from '@/components/brand-mark'
 import { SessionsIcon } from '@/components/sessions/sessions-icon'
 import { Button, IconButton } from '@/components/ui/button'
 import { Wordmark } from '@/components/wordmark'
-import { meQuery, queueQuery } from '@/lib/queries'
+import { useViewer } from '@/hooks/use-viewer'
+import { queueQuery } from '@/lib/queries'
 import { isSetUp } from '@/lib/setup'
 import { cn } from '@/lib/utils'
 import { AccountMenu } from './account-menu'
+import { GuestBanner, GuestFooter } from './guest'
 import { QueueButton } from './queue-button'
 import { Recents } from './recents'
 import { NavItem, fade } from './rows'
@@ -36,11 +38,13 @@ export const SidebarContent = ({
    */
   viewTransition?: boolean
 }) => {
-  const { data: me } = useSuspenseQuery(meQuery)
-  const setUp = isSetUp(me)
+  const me = useViewer()
+  // A visitor sees what anyone can: the highlights. Their own lists take an account.
+  const setUp = !me || isSetUp(me)
   // Same query as the queue button, which hides itself while the queue is empty.
-  const { data: queue } = useQuery(queueQuery)
+  const { data: queue } = useQuery({ ...queueQuery, enabled: Boolean(me) })
   const queueShown = Boolean(queue?.items.length)
+  const row = { collapsed, onNavigate, viewTransition }
 
   return (
     <div className="flex h-full w-full min-w-64 flex-col">
@@ -97,30 +101,11 @@ export const SidebarContent = ({
             onNavigate={onNavigate}
             viewTransition={viewTransition}
           />
-          <NavItem
-            to="/sessions"
-            icon={<SessionsIcon />}
-            label="Sessions"
-            collapsed={collapsed}
-            onNavigate={onNavigate}
-            viewTransition={viewTransition}
-          />
-          <NavItem
-            to="/matches"
-            icon={<Swords />}
-            label="Matches"
-            collapsed={collapsed}
-            onNavigate={onNavigate}
-            viewTransition={viewTransition}
-          />
+          <NavItem to="/sessions" icon={<SessionsIcon />} label="Sessions" signUp={!me} {...row} />
+          <NavItem to="/matches" icon={<Swords />} label="Matches" signUp={!me} {...row} />
         </nav>
 
-        <Recents
-          collapsed={collapsed}
-          setUp={setUp}
-          onNavigate={onNavigate}
-          viewTransition={viewTransition}
-        />
+        {me && <Recents setUp={setUp} {...row} />}
       </div>
 
       {/*
@@ -135,22 +120,21 @@ export const SidebarContent = ({
           collapsed && queueShown && 'pt-13',
         )}
       >
-        <AccountMenu
-          collapsed={collapsed}
-          onNavigate={onNavigate}
-          viewTransition={viewTransition}
-        />
-        <QueueButton
-          onNavigate={onNavigate}
-          viewTransition={viewTransition}
-          className={cn(
-            'absolute right-2 bottom-2',
-            'transition-[color,translate] duration-200 ease-out-quart motion-reduce:transition-none',
-            // Collapsing only happens in the desktop sidebar, whose content is always w-64: from
-            // the right edge to the rail's 8px inset is 256 − 56, and up one button plus the gap.
-            collapsed && '-translate-x-50 -translate-y-11',
-          )}
-        />
+        {me && <AccountMenu {...row} />}
+        {!me && (collapsed ? <GuestFooter {...row} /> : <GuestBanner {...row} />)}
+        {me && (
+          <QueueButton
+            onNavigate={onNavigate}
+            viewTransition={viewTransition}
+            className={cn(
+              'absolute right-2 bottom-2',
+              'transition-[color,translate] duration-200 ease-out-quart motion-reduce:transition-none',
+              // Collapsing only happens in the desktop sidebar, whose content is always w-64: from
+              // the right edge to the rail's 8px inset is 256 − 56, and up one button plus the gap.
+              collapsed && '-translate-x-50 -translate-y-11',
+            )}
+          />
+        )}
       </div>
     </div>
   )

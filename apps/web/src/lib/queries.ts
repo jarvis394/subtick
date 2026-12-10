@@ -23,12 +23,14 @@ export interface ClipFilters {
 
 const joined = (list?: (string | number)[]) => list?.join(',') || undefined
 
+/** The signed-in user, or null for a visitor (public pages render for them too). */
 const fetchMe = async () => {
   const me = await unwrap(api.me.get()).catch((error: unknown) => {
     if (isSessionError(error)) clearStoredMe()
+    if (error instanceof ApiError && error.status === 401) return null
     throw error
   })
-  writeStoredMe(me)
+  if (me) writeStoredMe(me)
 
   return me
 }
@@ -75,7 +77,7 @@ const fetchPlayerMatches = (steamId: string, cursor?: string) =>
 const fetchSessions = (player: string, cursor?: string, until?: string) =>
   unwrap(api.players({ steamId: player }).sessions.get({ query: { cursor, until } }))
 
-export type Me = Awaited<ReturnType<typeof fetchMe>>
+export type Me = NonNullable<Awaited<ReturnType<typeof fetchMe>>>
 export type Account = Awaited<ReturnType<typeof fetchAccounts>>[number]
 export type MatchListItem = Awaited<ReturnType<typeof fetchMatches>>['items'][number]
 export type MatchDetail = Awaited<ReturnType<typeof fetchMatch>>

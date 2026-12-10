@@ -5,7 +5,8 @@ import type { Auth } from '../auth'
 /**
  * `{ auth: true }` on a route resolves an approved `user`, or responds 401 (signed out) or 403
  * `pending_approval`. `{ signedIn: true }` lets accounts awaiting approval through too.
- * `{ admin: true }` also requires the admin role, or responds 403.
+ * `{ admin: true }` also requires the admin role, or responds 403. `{ viewer: true }` lets
+ * anyone in: `user` is the approved user, or null for a visitor.
  */
 export const authGuard = (auth: Auth) => {
   const sessionUser = async (request: Request) =>
@@ -27,6 +28,13 @@ export const authGuard = (auth: Auth) => {
         if (!isApproved(user)) return status(403, { error: 'pending_approval' as const })
 
         return { user }
+      },
+    },
+    viewer: {
+      async resolve({ request }) {
+        const user = await sessionUser(request)
+
+        return { user: user && isApproved(user) ? user : null }
       },
     },
     admin: {
