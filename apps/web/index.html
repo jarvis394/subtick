@@ -76,7 +76,14 @@
       }
     </style>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!--
+      Link previews: in production nginx swaps these for the page's <title> and Open Graph tags
+      (SSI, infra/deploy/nginx.conf), falling back to the plain title when the api doesn't answer.
+    -->
+    <!--# block name="meta_fallback" -->
     <title>subtick</title>
+    <!--# endblock -->
+    <!--# include virtual="/_meta" stub="meta_fallback" -->
   </head>
   <body>
     <div id="root"></div>

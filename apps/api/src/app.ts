@@ -6,6 +6,7 @@ import { eventRoutes } from './routes/events'
 import { highlightRoutes } from './routes/highlights'
 import { matchRoutes } from './routes/matches'
 import { meRoutes } from './routes/me'
+import { metaRoutes } from './routes/meta'
 import { playerRoutes } from './routes/players'
 import { queueRoutes } from './routes/queue'
 import { recorderAgentRoutes } from './routes/recorder-agent'
@@ -19,6 +20,7 @@ export const createApp = (ctx: Context) =>
       api
         .get('/health', () => ({ ok: true as const }))
         .use(meRoutes(ctx))
+        .use(metaRoutes(ctx))
         .use(steamLinkRoutes(ctx))
         .use(matchRoutes(ctx))
         .use(playerRoutes(ctx))
