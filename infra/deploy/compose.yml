@@ -53,7 +53,8 @@ services:
     image: chrislusf/seaweedfs:4.12
     # On two networks it would advertise whichever IP it finds first (dokploy-network's, which the
     # rest of the stack can't reach); its service name resolves on both.
-    command: server -ip=seaweedfs -ip.bind=0.0.0.0 -dir=/data -s3 -s3.config=/etc/seaweedfs/s3.json
+    # The image entrypoint adds -master.volumePreallocate, which reserves 1 GiB per volume up front.
+    command: server -master.volumePreallocate=false -ip=seaweedfs -ip.bind=0.0.0.0 -dir=/data -s3 -s3.config=/etc/seaweedfs/s3.json
     ports: ['127.0.0.1:${S3_PORT:-8333}:8333']
     volumes:
       - '${DATA_DIR}/seaweedfs:/data'
