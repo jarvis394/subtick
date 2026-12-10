@@ -1,5 +1,5 @@
 import { Collapsible } from '@base-ui/react/collapsible'
-import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { type ReactNode, useState } from 'react'
 import { z } from 'zod'
@@ -21,7 +21,8 @@ import { ApiError, api, unwrap } from '@/lib/api'
 import { authClient, describeAuthError } from '@/lib/auth'
 import { timeAgo } from '@/lib/format'
 import { notifyError } from '@/lib/notify'
-import { type Me, meQuery } from '@/lib/queries'
+import type { Me } from '@/lib/queries'
+import { useMe } from '@/hooks/use-viewer'
 import { cn } from '@/lib/utils'
 
 export const Route = createFileRoute('/_app/settings')({
@@ -47,7 +48,7 @@ const LinkSteam = ({ children }: { children: ReactNode }) => (
 )
 
 function SettingsPage() {
-  const { data: me } = useSuspenseQuery(meQuery)
+  const me = useMe()
   const { error, email: emailStatus } = Route.useSearch()
   const signOut = useSignOut()
   const [editingEmail, setEditingEmail] = useState(false)
@@ -368,7 +369,7 @@ const CONFIRMATION = 'i am sure'
  * gates the button and the submit, so there's no hand-rolled check to drift from the copy.
  */
 function DeleteAccountDialog() {
-  const { data: me } = useSuspenseQuery(meQuery)
+  const me = useMe()
   const nextAccount = useNextAccount()
   const [open, setOpen] = useState(false)
   const [confirmed, setConfirmed] = useState(false)

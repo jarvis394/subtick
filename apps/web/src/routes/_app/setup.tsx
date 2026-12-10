@@ -1,4 +1,3 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { Check } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -10,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/surface'
 import { describeAuthError } from '@/lib/auth'
 import { notifyError } from '@/lib/notify'
-import { meQuery } from '@/lib/queries'
+import { useMe } from '@/hooks/use-viewer'
 import { skipSetup } from '@/lib/setup'
 import { cn } from '@/lib/utils'
 
@@ -48,7 +47,7 @@ const Step = ({
 )
 
 function SetupPage() {
-  const { data: me } = useSuspenseQuery(meQuery)
+  const me = useMe()
   const { error } = Route.useSearch()
   const navigate = useNavigate()
   const link = me.steamLinks[0]

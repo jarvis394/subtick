@@ -1,11 +1,12 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useLeave } from '@/hooks/use-sign-out'
+import { useSignedIn } from '@/hooks/use-viewer'
 import { authClient } from '@/lib/auth'
 import { type Account, accountsQuery } from '@/lib/queries'
 
-/** The accounts signed in to this browser; empty until they load. */
-export const useAccounts = () => useQuery(accountsQuery).data ?? []
+/** The accounts signed in to this browser; empty until they load, and for a visitor. */
+export const useAccounts = () => useQuery({ ...accountsQuery, enabled: useSignedIn() }).data ?? []
 
 /**
  * Switches the active account in place: the session cookie changes, then every query refetches

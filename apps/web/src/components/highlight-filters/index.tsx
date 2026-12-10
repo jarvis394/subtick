@@ -1,7 +1,9 @@
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { KindTabs } from '@/components/kind-tabs'
 import type { ClipListSearch } from '@/lib/highlights'
-import { accountsQuery, clipFacetsQuery, meQuery } from '@/lib/queries'
+import { useAccounts } from '@/hooks/use-accounts'
+import { useViewer } from '@/hooks/use-viewer'
+import { clipFacetsQuery } from '@/lib/queries'
 import { DetailFilters } from './detail-filters'
 import { PlayerPicker } from './player-picker'
 
@@ -20,12 +22,12 @@ export const HighlightFilters = ({
   onChange: (patch: Patch) => void
 }) => {
   const facets = useQuery(clipFacetsQuery(steamId))
-  const { data: me } = useSuspenseQuery(meQuery)
-  const { data: accounts = [] } = useQuery(accountsQuery)
+  const me = useViewer()
+  const accounts = useAccounts()
   // Every account's players count as "me"; before the list loads, the active account's.
   const mySteamIds = accounts.length
     ? accounts.flatMap((a) => a.steamIds)
-    : me.steamLinks.map((link) => link.steamId)
+    : (me?.steamLinks.map((link) => link.steamId) ?? [])
 
   return (
     <div className="mb-8">

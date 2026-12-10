@@ -1,4 +1,4 @@
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import {
   ChevronDown,
@@ -28,8 +28,9 @@ import {
 } from '@/components/ui/menu'
 import { Segmented } from '@/components/ui/segmented'
 import { useSignOut, useSwitchAccount } from '@/hooks/use-accounts'
+import { useMe } from '@/hooks/use-viewer'
 import { MAX_ACCOUNTS } from '@/lib/auth'
-import { accountsQuery, meQuery } from '@/lib/queries'
+import { accountsQuery } from '@/lib/queries'
 import { type Theme, applyTheme, storedTheme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 import { fade } from './rows'
@@ -66,7 +67,7 @@ export const AccountMenu = ({
   onNavigate?: () => void
   viewTransition?: boolean
 }) => {
-  const { data: me } = useSuspenseQuery(meQuery)
+  const me = useMe()
   const { data: accounts = [] } = useQuery(accountsQuery)
   const signOut = useSignOut()
   const { switchTo, target } = useSwitchAccount()

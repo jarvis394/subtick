@@ -4,6 +4,7 @@ import { Check, CircleAlert, CircleStop, Clock } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { ProgressRing, liveProgress } from '@/components/queue-ring'
 import { percent, useMatchProgress, useProgressMap } from '@/hooks/use-match-events'
+import { useSignedIn } from '@/hooks/use-viewer'
 import { type MatchDetail, type QueueItem, queueQuery } from '@/lib/queries'
 import { cn } from '@/lib/utils'
 
@@ -50,7 +51,7 @@ export const MatchProgress = ({ match }: { match: Match }) => {
 }
 
 const Steps = ({ match }: { match: Match }) => {
-  const { data: queue } = useQuery(queueQuery)
+  const { data: queue } = useQuery({ ...queueQuery, enabled: useSignedIn() })
   const items = queue?.items ?? []
   const item = items.find((i) => i.matchId === match.id)
   const streamed = useProgressMap()

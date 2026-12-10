@@ -3,6 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { HighlightsFeed } from '@/components/highlights-feed'
 import { isProcessing } from '@/components/match-status'
 import { Spinner } from '@/components/ui/surface'
+import { useSignedIn } from '@/hooks/use-viewer'
 import { clipListSearch } from '@/lib/highlights'
 import { recentMatchesQuery } from '@/lib/queries'
 
@@ -13,7 +14,7 @@ export const Route = createFileRoute('/_app/')({
 })
 
 function HighlightsPage() {
-  const recent = useQuery(recentMatchesQuery)
+  const recent = useQuery({ ...recentMatchesQuery, enabled: useSignedIn() })
   const processing = recent.data?.items.filter((m) => isProcessing(m.status)).length ?? 0
 
   return (

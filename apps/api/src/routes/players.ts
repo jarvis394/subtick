@@ -29,7 +29,7 @@ const SteamIdParams = z.object({ steamId: z.string().regex(/^\d{17}$/) })
 /** A Steam ID or a Steam vanity name (2–32 letters, digits, _ and -). */
 const PlayerParams = z.object({ steamId: z.string().regex(/^(\d{17}|[\w-]{2,32})$/) })
 
-/** Any player seen in a match has a profile, subtick user or not; profiles are shared like clips. */
+/** Any player seen in a match has a profile, subtick user or not; profiles are public, like clips. */
 export const playerRoutes = (ctx: Context) => {
   const { db, auth } = ctx
 
@@ -120,7 +120,7 @@ export const playerRoutes = (ctx: Context) => {
           steamId,
           /** Profile URLs use it in place of the Steam ID. */
           vanity: steam?.vanity ?? null,
-          isMe: identity?.userId === user.id,
+          isMe: user !== null && identity?.userId === user.id,
           /** The subtick display name; otherwise Steam's, or the last in-game name. */
           name: identity?.name ?? steam?.personaName ?? rows[0]?.name ?? steamId,
           personaName: link?.personaName ?? steam?.personaName ?? rows[0]?.name ?? null,
@@ -163,7 +163,7 @@ export const playerRoutes = (ctx: Context) => {
           crosshairs: crosshairHistory(matches),
         }
       },
-      { auth: true, params: PlayerParams },
+      { viewer: true, params: PlayerParams },
     )
     .get(
       '/:steamId/sessions',
@@ -174,7 +174,7 @@ export const playerRoutes = (ctx: Context) => {
         return sessionsOf(ctx, steamId, query)
       },
       {
-        auth: true,
+        viewer: true,
         params: PlayerParams,
         query: z.object({
           cursor: z.iso.datetime().optional(),
@@ -228,7 +228,7 @@ export const playerRoutes = (ctx: Context) => {
         }
       },
       {
-        auth: true,
+        viewer: true,
         params: SteamIdParams,
         query: z.object({ cursor: z.iso.datetime().optional() }),
       },

@@ -69,6 +69,7 @@ export const PendingApproval = () => {
   const { data: me } = useSuspenseQuery({ ...meQuery, refetchInterval: RECHECK_MS })
   const signOut = useSignOut()
 
+  if (!me) return <Navigate to="/login" />
   if (!me.user.pending) return <Navigate to="/" />
 
   return (

@@ -7,18 +7,32 @@ import { ErrorPage } from './components/error-page'
 import { Toaster } from './components/ui/toaster'
 import { initAnalytics } from './lib/analytics'
 import { ApiError } from './lib/api'
+import { trackOpeners } from './lib/back'
 import { notifyError } from './lib/notify'
 import { isSessionError, meQuery } from './lib/queries'
 import { routeTree } from './routeTree.gen'
 import './styles.css'
 
+/** Whether the last /me answer had a user, to drop their data once the session ends. */
+let hadUser = false
+
 const queryClient = new QueryClient({
-  // The app opens on the stored user before /me answers; if the session turns out to be dead,
-  // sign out here (the router's beforeLoad only runs on navigation).
+  // The app opens on the stored user before /me answers. A dead session turns /me null, and the
+  // app layout leaves pages visitors can't open; a rejected one (403) signs out here.
   queryCache: new QueryCache({
+    onSuccess: (data, query) => {
+      if (query.queryHash !== JSON.stringify(meQuery.queryKey)) return
+      if (hadUser && data === null) queryClient.removeQueries({ predicate: (q) => q !== query })
+      hadUser = data !== null
+    },
     onError: (error, query) => {
-      // The account isn't approved (any more): a fresh /me sends the app layout to /pending.
-      if (error instanceof ApiError && error.message === 'pending_approval') {
+      // The account isn't approved (any more), or the session ended: a fresh /me sends the app
+      // layout to /pending, or turns the app into a visitor's.
+      const signedOut = error instanceof ApiError && error.status === 401
+      if (
+        error instanceof ApiError &&
+        (error.message === 'pending_approval' || (signedOut && query.queryKey[0] !== 'me'))
+      ) {
         void queryClient.invalidateQueries({ queryKey: meQuery.queryKey }, { cancelRefetch: false })
 
         return
@@ -73,6 +87,8 @@ const router = createRouter({
     },
   },
 })
+
+trackOpeners(router)
 
 const stopWatchingFirstLoad = router.subscribe('onResolved', () => {
   firstPageShown = true
