@@ -9,8 +9,15 @@ export const authSearch = z.object({
   error: z.string().optional(),
 })
 
-/** Pages a visitor without an account can open: the highlights feed, profiles, matches and clips. */
-const PUBLIC_PATHS = [/^\/$/, /^\/players\//, /^\/matches\/\d+\/?$/, /^\/clips\//]
+/** Pages a visitor without an account can open: auth, the highlights feed, profiles, matches and clips. */
+const PUBLIC_PATHS = [
+  /^\/$/,
+  /^\/login\/?$/,
+  /^\/signup\/?$/,
+  /^\/players\/[^/]+(?:\/highlights)?\/?$/,
+  /^\/matches\/\d+\/?$/,
+  /^\/clips\/[^/]+\/?$/,
+]
 
 export const isPublicPath = (pathname: string) => PUBLIC_PATHS.some((path) => path.test(pathname))
 

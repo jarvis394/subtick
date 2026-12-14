@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Navigate, Outlet, createFileRoute, redirect, useLocation } from '@tanstack/react-router'
+import { Navigate, Outlet, createFileRoute, redirect, useRouterState } from '@tanstack/react-router'
 import { AppShell } from '@/components/app-shell'
 import { AuthDialog } from '@/components/auth-dialog'
 import {
@@ -47,11 +47,13 @@ export const Route = createFileRoute('/_app')({
  */
 function AppLayout() {
   const { data: me } = useQuery(meQuery)
-  const location = useLocation()
+  // Guard the rendered route, not an in-flight navigation (e.g. to /signup) whose beforeLoad is
+  // still running while AppLayout is mounted.
+  const location = useRouterState({ select: (s) => s.resolvedLocation })
   const notice = usePendingAccountNotice()
 
   if (me?.user.pending) return <Navigate to="/pending" />
-  if (me === null && !isPublicPath(location.pathname))
+  if (me === null && location && !isPublicPath(location.pathname))
     return <Navigate to="/login" search={{ redirect: location.href }} />
 
   return (
