@@ -67,6 +67,7 @@ const queryClient = new QueryClient({
 let firstPageShown = false
 
 const isClip = (path?: string) => !!path && /^\/clips\/[^/]+\/?$/.test(path)
+const isAuth = (path?: string) => !!path && /^\/(?:login|signup|pending)\/?$/.test(path)
 
 const router = createRouter({
   routeTree,
@@ -78,12 +79,15 @@ const router = createRouter({
   scrollRestoration: true,
   // Page changes only: not the first load or its redirects, and not filters (search params) or
   // the clip dialog, which keep the page in place. Switching between highlights stays on the same
-  // dialog, so it doesn't transition either.
+  // dialog, so it doesn't transition either. Crossing between the app shell and auth screens uses
+  // `shell` to fade the whole screen through the background color instead of keeping chrome pinned.
   defaultViewTransition: {
     types: ({ pathChanged, fromLocation, toLocation }) => {
+      if (!firstPageShown || !pathChanged) return false
       if (isClip(fromLocation?.pathname) && isClip(toLocation.pathname)) return false
+      if (isAuth(fromLocation?.pathname) !== isAuth(toLocation.pathname)) return ['shell']
 
-      return firstPageShown && pathChanged ? ['page'] : false
+      return ['page']
     },
   },
 })

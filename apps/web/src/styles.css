@@ -272,7 +272,7 @@
  * Between the old page fading out and the new one fading in, the canvas shows through. In the app
  * shell the page is the surface color, not the body's background, so fill the gap with it.
  */
-:root:has([data-app-shell])::view-transition {
+:root:has([data-app-shell]):not(:active-view-transition-type(shell))::view-transition {
   background: var(--color-surface);
 }
 /* Exit as YouTube does it: a linear fade, and a slide that starts slow and speeds away. */
@@ -361,6 +361,26 @@
   ::view-transition-new(root) {
     animation: none;
   }
+}
+
+/*
+ * Crossing between the app shell (sidebar + frame) and standalone auth screens: capture the whole
+ * viewport as one root snapshot (so chrome and auth pieces don't pop or overlap independently) and
+ * fade cleanly through the page background color.
+ */
+:root:active-view-transition-type(shell) * {
+  view-transition-name: none !important;
+}
+:root:active-view-transition-type(shell)::view-transition {
+  background: var(--color-background);
+}
+:root:active-view-transition-type(shell)::view-transition-old(root) {
+  animation: page-fade-out 125ms linear both;
+  mix-blend-mode: normal;
+}
+:root:active-view-transition-type(shell)::view-transition-new(root) {
+  animation: page-fade-in 175ms cubic-bezier(0, 0, 0.2, 1) 125ms both;
+  mix-blend-mode: normal;
 }
 
 /*

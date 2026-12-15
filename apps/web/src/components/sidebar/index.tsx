@@ -10,7 +10,7 @@ import { queueQuery } from '@/lib/queries'
 import { isSetUp } from '@/lib/setup'
 import { cn } from '@/lib/utils'
 import { AccountMenu } from './account-menu'
-import { GuestBanner, GuestFooter } from './guest'
+import { GuestFooter } from './guest'
 import { QueueButton } from './queue-button'
 import { Recents } from './recents'
 import { NavItem, fade } from './rows'
@@ -121,7 +121,7 @@ export const SidebarContent = ({
         )}
       >
         {me && <AccountMenu {...row} />}
-        {!me && (collapsed ? <GuestFooter {...row} /> : <GuestBanner {...row} />)}
+        {!me && <GuestFooter {...row} />}
         {me && (
           <QueueButton
             onNavigate={onNavigate}
